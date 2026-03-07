@@ -13,6 +13,7 @@ A full-stack green bond investment platform that tokenizes environmental project
 
 - [Project Overview](#project-overview)
 - [Architecture](#architecture)
+- [Chainlink Integration Files](#-chainlink-integration-files)
 - [Quick Start](#quick-start)
   - [Prerequisites](#prerequisites)
   - [Installation](#installation)
@@ -82,6 +83,32 @@ EcoBond is a blockchain-based platform that democratizes investment in environme
 │                                                                   │
 └─────────────────────────────────────────────────────────────────┘
 ```
+
+## 🔗 Chainlink Integration Files
+
+### Smart Contracts (Using Chainlink CRE)
+- [`Contracts/src/CREentrypoint.sol`](Contracts/src/CREentrypoint.sol) - Receives Chainlink CRE reports via trusted forwarder
+- [`Contracts/src/libraries/ReceiverTemplate.sol`](Contracts/src/libraries/ReceiverTemplate.sol) - Base contract for Chainlink forwarder integration
+- [`Contracts/src/interfaces/IReceiver.sol`](Contracts/src/interfaces/IReceiver.sol) - Interface for receiving Chainlink reports
+- [`Contracts/src/interfaces/IProjectMod.sol`](Contracts/src/interfaces/IProjectMod.sol) - Defines ProjectDetails struct used in CRE reports
+- [`Contracts/src/ProjectMod.sol`](Contracts/src/ProjectMod.sol) - Receives decoded impact scores from CREentrypoint
+
+### Deployment Scripts
+- [`Contracts/script/DeployEcobond.s.sol`](Contracts/script/DeployEcobond.s.sol) - Deploys CREentrypoint with forwarder configuration
+- [`Contracts/script/CREhelper.sol`](Contracts/script/CREhelper.sol) - Helper contract for CRE forwarder addresses by chain ID
+
+### Chainlink CRE Workflow (TypeScript)
+- [`EcoBond-CRE/project.yaml`](EcoBond-CRE/project.yaml) - Project-level CRE configuration
+- [`EcoBond-CRE/secrets.yaml`](EcoBond-CRE/secrets.yaml) - Secret references for CRE
+- [`EcoBond-CRE/first-workflow/main.ts`](EcoBond-CRE/first-workflow/main.ts) - Workflow entrypoint with CRE SDK
+- [`EcoBond-CRE/first-workflow/workflow.yaml`](EcoBond-CRE/first-workflow/workflow.yaml) - Workflow manifest and targets
+- [`EcoBond-CRE/first-workflow/controllers/onCronTrigger-Write.ts`](EcoBond-CRE/first-workflow/controllers/onCronTrigger-Write.ts) - Core logic: fetches IoT data, encodes reports, writes to blockchain
+- [`EcoBond-CRE/first-workflow/config.staging.json`](EcoBond-CRE/first-workflow/config.staging.json) - Staging config (Sepolia testnet)
+- [`EcoBond-CRE/first-workflow/config.production.json`](EcoBond-CRE/first-workflow/config.production.json) - Production config
+- [`EcoBond-CRE/first-workflow/package.json`](EcoBond-CRE/first-workflow/package.json) - Depends on @chainlink/cre-sdk
+
+### Test Files
+- [`Contracts/test/CREentrypoint.t.sol`](Contracts/test/CREentrypoint.t.sol) - Tests for Chainlink report processing
 
 ### Contract & Token Flow
 
