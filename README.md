@@ -90,7 +90,7 @@ EcoBond is a blockchain-based platform that democratizes investment in environme
 - [`Contracts/src/CREentrypoint.sol`](Contracts/src/CREentrypoint.sol) - Receives Chainlink CRE reports via trusted forwarder
 - [`Contracts/src/libraries/ReceiverTemplate.sol`](Contracts/src/libraries/ReceiverTemplate.sol) - Base contract for Chainlink forwarder integration
 - [`Contracts/src/interfaces/IReceiver.sol`](Contracts/src/interfaces/IReceiver.sol) - Interface for receiving Chainlink reports
-- [`Contracts/src/interfaces/IProjectMod.sol`](Contracts/src/interfaces/IProjectMod.sol) - Defines ProjectDetails struct used in CRE reports
+- [`Contracts/src/interfaces/IProjectMod.sol`](Contracts/src/interfaces/IProjectMod.sol) -Defines ProjectDetails struct used in CRE reports
 - [`Contracts/src/ProjectMod.sol`](Contracts/src/ProjectMod.sol) - Receives decoded impact scores from CREentrypoint
 
 ### Deployment Scripts
