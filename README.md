@@ -53,35 +53,47 @@ EcoBond is a blockchain-based platform that democratizes investment in environme
 
 ### System Overview
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     EcoBond Ecosystem                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌────────────────────────────────────────────────────────────┐ │
-│  │  Smart Contracts Layer (Foundry/Solidity)                │ │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │ │
-│  │  │ InvestmentMod│  │ ProjectMod   │  │ CREentrypoint│    │ │
-│  │  │   (ERC-4626) │  │  (ERC-721)   │  │  (Oracle)    │    │ │
-│  │  └──────────────┘  └──────────────┘  └──────────────┘    │ │
-│  └────────────────────────────────────────────────────────────┘ │
-│                           ↑                                       │
-│  ┌────────────────────────┼────────────────────────────────────┐ │
-│  │  Chainlink CRE Workflow (TypeScript)                        │ │
-│  │  - Cron triggers for scheduled updates                      │ │
-│  │  - Reads IoT data and processes impact scores              │ │
-│  │  - Writes ProjectDetails to blockchain                      │ │
-│  └────────────────────────┼────────────────────────────────────┘ │
-│                           ↑                                       │
-│  ┌────────────────────────┼────────────────────────────────────┐ │
-│  │  IoT Simulation Backend (Node.js/Express)                   │ │
-│  │  ┌──────────────┐  ┌──────────────────┐                    │ │
-│  │  │ Solar Farm   │  │ Satellite Imagery│                    │ │
-│  │  │ Simulator    │  │ AI Simulator     │                    │ │
-│  │  └──────────────┘  └──────────────────┘                    │ │
-│  └────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    %% Actors
+    Investor((Investor)):::actor
+
+    %% Blockchain Network
+    subgraph Blockchain ["Smart Contracts Layer (On-Chain)"]
+        direction TB
+        InvestmentMod["InvestmentMod<br/>(ERC-4626 Vault)"]:::contract
+        ProjectMod["ProjectMod<br/>(ERC-721 Registry)"]:::contract
+        CREentrypoint["CREentrypoint<br/>(Oracle Receiver)"]:::oracle
+
+        InvestmentMod -- "totalSupply(), getProjectScore()" --> ProjectMod
+        InvestmentMod -- "fundProject()" --> ProjectMod
+        CREentrypoint -- "updateProjects()" --> ProjectMod
+    end
+
+    %% Off-chain Oracle Network
+    subgraph DON ["Chainlink CRE Workflow (Off-Chain)"]
+        direction TB
+        Cron["Cron Trigger"]:::oracle
+        CREController["CRE Workflow Controller<br/>(Data Processor)"]:::oracle
+        
+        Cron -- "Triggers scheduled updates" --> CREController
+    end
+
+    %% IoT Simulation Network
+    subgraph IoTBackend ["IoT Simulation Backend"]
+        direction LR
+        SolarSim["Solar Farm API<br/>(Power Output)"]:::iot
+        SatelliteSim["Satellite Imagery API<br/>(Forest Density)"]:::iot
+    end
+
+    %% Data Flow Connections
+    Investor -- "1. deposit(USDC)" --> InvestmentMod
+    InvestmentMod -. "2. mint(EBS Shares)" .-> Investor
+
+    SolarSim -- "3a. Fetch telemetry" --> CREController
+    SatelliteSim -- "3b. Fetch analysis" --> CREController
+
+    CREController -- "4. Computes & executes report" --> CREentrypoint
 ```
 
 ## 🔗 Chainlink Integration Files
@@ -169,17 +181,24 @@ Before starting, ensure you have the following installed:
 
 ### Installation
 
-#### 1. Clone and Navigate to Project Root
+#### 1. Clone the Repository with Submodules
 
 ```bash
-cd /home/dev-abel/CodeBase/Hackathon/Chainlink/testing/EcoBond-Backend
+# Clone the repository and its submodules
+git clone --recurse-submodules https://github.com/Ecobond/EcoBond-Backend.git
+cd EcoBond-Backend
+
+# If you already cloned without submodules, you can initialize them manually:
+# git submodule update --init --recursive
 ```
 
 #### 2. Install Smart Contracts Dependencies
 
 ```bash
-cd Contracts
-forge install
+cd contracts
+# Dependencies are managed as git submodules, so forge install is not needed.
+# Just build to compile:
+forge build
 ```
 
 #### 3. Install IoT Backend Dependencies
@@ -192,7 +211,7 @@ npm install
 #### 4. Install CRE Workflow Dependencies
 
 ```bash
-cd ../EcoBond-CRE/first-workflow
+cd ../ecobond-cre/first-workflow
 bun install
 # or
 npm install
@@ -213,15 +232,20 @@ npm run dev
 #### Terminal 2: Run Contracts (Tests/Local Deployment)
 
 ```bash
-cd Contracts
+cd contracts
 forge test                    # Run all tests
-forge script script/DeployEcobond.s.sol --rpc-url local --broadcast
+forge script script/DeployEcobond.s.sol:DeployEcobond \
+--rpc-url <RPC_URL> \
+--account <KEYSTORE_ACCOUNT> \
+--sender <SENDER_ADDRESS> \ #optional
+--broadcast \
+--verify #optional
 ```
 
 #### Terminal 3: Run CRE Workflow Simulation
 
 ```bash
-cd EcoBond-CRE
+cd ecobond-cre
 cre workflow simulate first-workflow --target=staging-settings
 ```
 
@@ -231,7 +255,7 @@ cre workflow simulate first-workflow --target=staging-settings
 
 ### Chainlink CRE Workflow
 
-Located in: [`EcoBond-CRE/`](EcoBond-CRE/)
+Located in: [`ecobond-cre/`](ecobond-cre/)
 
 #### Overview
 
@@ -298,7 +322,7 @@ EcoBond-CRE/
 
 ```bash
 # Navigate to workflow directory
-cd EcoBond-CRE/first-workflow
+cd ecobond-cre/first-workflow
 
 # Install dependencies using bun (recommended)
 bun install
@@ -380,7 +404,7 @@ export async function main() {
 
 ### Smart Contracts (Solidity)
 
-Located in: [`Contracts/`](Contracts/)
+Located in: [`contracts/`](contracts/)
 
 #### Architecture
 
@@ -418,7 +442,7 @@ Located in: [`Contracts/`](Contracts/)
 #### Key Contracts
 
 ```
-Contracts/
+contracts/
 ├── src/
 │   ├── CREentrypoint.sol           # Oracle entry point
 │   ├── InvestmentMod.sol           # ERC-4626 vault
@@ -442,7 +466,7 @@ Contracts/
 
 ```bash
 # Navigate to contracts directory
-cd Contracts
+cd contracts
 
 # Build contracts
 forge build
