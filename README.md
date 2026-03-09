@@ -53,35 +53,53 @@ EcoBond is a blockchain-based platform that democratizes investment in environme
 
 ### System Overview
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     EcoBond Ecosystem                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                   │
-│  ┌────────────────────────────────────────────────────────────┐ │
-│  │  Smart Contracts Layer (Foundry/Solidity)                │ │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐    │ │
-│  │  │ InvestmentMod│  │ ProjectMod   │  │ CREentrypoint│    │ │
-│  │  │   (ERC-4626) │  │  (ERC-721)   │  │  (Oracle)    │    │ │
-│  │  └──────────────┘  └──────────────┘  └──────────────┘    │ │
-│  └────────────────────────────────────────────────────────────┘ │
-│                           ↑                                       │
-│  ┌────────────────────────┼────────────────────────────────────┐ │
-│  │  Chainlink CRE Workflow (TypeScript)                        │ │
-│  │  - Cron triggers for scheduled updates                      │ │
-│  │  - Reads IoT data and processes impact scores              │ │
-│  │  - Writes ProjectDetails to blockchain                      │ │
-│  └────────────────────────┼────────────────────────────────────┘ │
-│                           ↑                                       │
-│  ┌────────────────────────┼────────────────────────────────────┐ │
-│  │  IoT Simulation Backend (Node.js/Express)                   │ │
-│  │  ┌──────────────┐  ┌──────────────────┐                    │ │
-│  │  │ Solar Farm   │  │ Satellite Imagery│                    │ │
-│  │  │ Simulator    │  │ AI Simulator     │                    │ │
-│  │  └──────────────┘  └──────────────────┘                    │ │
-│  └────────────────────────────────────────────────────────────┘ │
-│                                                                   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    %% Styling
+    classDef contract fill:#f9f9f9,stroke:#333,stroke-width:2px;
+    classDef oracle fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
+    classDef iot fill:#f1f8e9,stroke:#33691e,stroke-width:2px;
+    classDef actor fill:#fff3e0,stroke:#e65100,stroke-width:2px;
+
+    %% Actors
+    Investor((Investor)):::actor
+
+    %% Blockchain Network
+    subgraph Blockchain ["Smart Contracts Layer (On-Chain)"]
+        direction TB
+        InvestmentMod["InvestmentMod<br/>(ERC-4626 Vault)"]:::contract
+        ProjectMod["ProjectMod<br/>(ERC-721 Registry)"]:::contract
+        CREentrypoint["CREentrypoint<br/>(Oracle Receiver)"]:::oracle
+
+        InvestmentMod -- "totalSupply(), getProjectScore()" --> ProjectMod
+        InvestmentMod -- "fundProject()" --> ProjectMod
+        CREentrypoint -- "updateProjects()" --> ProjectMod
+    end
+
+    %% Off-chain Oracle Network
+    subgraph DON ["Chainlink CRE Workflow (Off-Chain)"]
+        direction TB
+        Cron["Cron Trigger"]:::oracle
+        CREController["CRE Workflow Controller<br/>(Data Processor)"]:::oracle
+        
+        Cron -- "Triggers scheduled updates" --> CREController
+    end
+
+    %% IoT Simulation Network
+    subgraph IoTBackend ["IoT Simulation Backend"]
+        direction LR
+        SolarSim["Solar Farm API<br/>(Power Output)"]:::iot
+        SatelliteSim["Satellite Imagery API<br/>(Forest Density)"]:::iot
+    end
+
+    %% Data Flow Connections
+    Investor -- "1. deposit(USDC)" --> InvestmentMod
+    InvestmentMod -. "2. mint(EBS Shares)" .-> Investor
+
+    SolarSim -- "3a. Fetch telemetry" --> CREController
+    SatelliteSim -- "3b. Fetch analysis" --> CREController
+
+    CREController -- "4. Computes & executes report" --> CREentrypoint
 ```
 
 ## 🔗 Chainlink Integration Files
