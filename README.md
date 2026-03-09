@@ -55,12 +55,6 @@ EcoBond is a blockchain-based platform that democratizes investment in environme
 
 ```mermaid
 flowchart TD
-    %% Styling
-    classDef contract fill:#f9f9f9,stroke:#333,stroke-width:2px;
-    classDef oracle fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
-    classDef iot fill:#f1f8e9,stroke:#33691e,stroke-width:2px;
-    classDef actor fill:#fff3e0,stroke:#e65100,stroke-width:2px;
-
     %% Actors
     Investor((Investor)):::actor
 
