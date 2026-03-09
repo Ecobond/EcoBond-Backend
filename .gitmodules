@@ -1,3 +1,6 @@
 [submodule "contracts"]
 	path = contracts
 	url = https://github.com/Ecobond/contracts
+[submodule "EcoBond-Backend-IOT-Simulation"]
+	path = EcoBond-Backend-IOT-Simulation
+	url = https://github.com/Ecobond/EcoBond-Backend-IOT-Simulation
