@@ -273,28 +273,27 @@ TypeScript-based Chainlink CRE (Compute, Read, Execute) workflow that:
 
 #### Architecture
 
-```
-┌──────────────────────────────────────────┐
-│  Cron Trigger                            │
-│  Schedule: Configurable (e.g., 0 0 * * *)│
-└─────────────────┬────────────────────────┘
-                  │
-          ┌───────▼────────┐
-          │  writeDataOnchain
-          │  Controller    │
-          └───────┬────────┘
-                  │
-      ┌───────────┼────────────┐
-      │           │            │
-    Read      Compute      Execute
-  IoT Data  Impact Score   On-Chain
-      │           │            │
-      └───────────┼────────────┘
-                  │
-          ┌───────▼────────┐
-          │  CREentrypoint │
-          │  Contract      │
-          └────────────────┘
+```mermaid
+flowchart TD
+    %% Nodes
+    Cron["Cron Trigger<br/>Schedule: Configurable (e.g., 0 0 * * *)"]:::trigger
+    Controller["writeDataOnchain<br/>Controller"]:::controller
+    
+    subgraph Operations ["CRE Operations"]
+        direction LR
+        Read["Read<br/>IoT Data"]:::action
+        Compute["Compute<br/>Impact Score"]:::action
+        Execute["Execute<br/>On-Chain"]:::action
+        
+        Read --> Compute --> Execute
+    end
+    
+    CREContract["CREentrypoint<br/>Contract"]:::contract
+
+    %% Connections
+    Cron --> Controller
+    Controller --> Operations
+    Operations --> CREContract
 ```
 
 #### Technology Stack
