@@ -4,3 +4,6 @@
 [submodule "EcoBond-Backend-IOT-Simulation"]
 	path = EcoBond-Backend-IOT-Simulation
 	url = https://github.com/Ecobond/EcoBond-Backend-IOT-Simulation
+[submodule "ecobond-cre"]
+	path = ecobond-cre
+	url = https://github.com/Ecobond/ecobond-cre
