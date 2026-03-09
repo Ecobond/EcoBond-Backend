@@ -229,20 +229,26 @@ npm run dev
 # Server runs on http://localhost:5000
 ```
 
-#### Terminal 2: Run Contracts (Tests/Local Deployment)
+#### Terminal 2: Start Anvil (EVM Local node)
+
+```bash
+anvil
+# Anvil provides 10 pre-funded accounts for testing. 
+# The first account's private key is 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80.
+```
+
+#### Terminal 3: Run Contracts (Tests/Local Deployment)
 
 ```bash
 cd contracts
 forge test                    # Run all tests
 forge script script/DeployEcobond.s.sol:DeployEcobond \
---rpc-url <RPC_URL> \
---account <KEYSTORE_ACCOUNT> \
---sender <SENDER_ADDRESS> \ #optional
---broadcast \
---verify #optional
+--rpc-url http://localhost:8545 \
+--private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 \
+--broadcast
 ```
 
-#### Terminal 3: Run CRE Workflow Simulation
+#### Terminal 4: Run CRE Workflow Simulation
 
 ```bash
 cd ecobond-cre
@@ -267,28 +273,27 @@ TypeScript-based Chainlink CRE (Compute, Read, Execute) workflow that:
 
 #### Architecture
 
-```
-┌──────────────────────────────────────────┐
-│  Cron Trigger                            │
-│  Schedule: Configurable (e.g., 0 0 * * *)│
-└─────────────────┬────────────────────────┘
-                  │
-          ┌───────▼────────┐
-          │  writeDataOnchain
-          │  Controller    │
-          └───────┬────────┘
-                  │
-      ┌───────────┼────────────┐
-      │           │            │
-    Read      Compute      Execute
-  IoT Data  Impact Score   On-Chain
-      │           │            │
-      └───────────┼────────────┘
-                  │
-          ┌───────▼────────┐
-          │  CREentrypoint │
-          │  Contract      │
-          └────────────────┘
+```mermaid
+flowchart TD
+    %% Nodes
+    Cron["Cron Trigger<br/>Schedule: Configurable (e.g., 0 0 * * *)"]:::trigger
+    Controller["writeDataOnchain<br/>Controller"]:::controller
+    
+    subgraph Operations ["CRE Operations"]
+        direction LR
+        Read["Read<br/>IoT Data"]:::action
+        Compute["Compute<br/>Impact Score"]:::action
+        Execute["Execute<br/>On-Chain"]:::action
+        
+        Read --> Compute --> Execute
+    end
+    
+    CREContract["CREentrypoint<br/>Contract"]:::contract
+
+    %% Connections
+    Cron --> Controller
+    Controller --> Operations
+    Operations --> CREContract
 ```
 
 #### Technology Stack
